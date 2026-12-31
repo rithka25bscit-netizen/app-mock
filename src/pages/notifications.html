@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meliva — Notifications</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --primary: #2e6f40;
+      --primary-light: #e8f3eb;
+      --accent: #d97736;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px; }
+    .container { max-width: 680px; margin: 0 auto; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .header h1 { margin: 0; font-size: 24px; color: var(--primary); }
+    .header a { color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn.outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+    }
+    .card.unread { border-left: 4px solid var(--primary); background: #fbfdfb; }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .muted { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: #1f2933;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <main class="container">
+    <div class="header">
+      <h1>Notifications</h1>
+      <a href="./home.html">&larr; Back to Dashboard</a>
+    </div>
+
+    <div class="toolbar">
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="simulate('New Meal')">+ Simulate New Meal</button>
+        <button class="btn outline" onclick="simulate('Request Update')">+ Simulate Request Update</button>
+      </div>
+      <button class="btn outline" onclick="markAllRead()">Mark All Read</button>
+    </div>
+
+    <section id="notif-list"></section>
+  </main>
+
+  <script>
+    const notifications = [
+      { id: 1, type: "New Meal", title: "New meal posted nearby", body: "Homemade Veg Pasta (2 servings) is available in Downtown.", time: "2 mins ago", unread: true },
+      { id: 2, type: "Request", title: "New sharing request", body: "Sam K. requested 1 serving of your Homemade Veg Pasta.", time: "10 mins ago", unread: true },
+      { id: 3, type: "Request Update", title: "Request accepted", body: "Priya R. accepted your request for Fresh Fruit Salad. Pickup at 5:30 PM.", time: "1 hour ago", unread: false }
+    ];
+
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      t.textContent = text;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2500);
+    }
+
+    function simulate(type) {
+      const item = type === "New Meal"
+        ? { id: Date.now(), type, title: "New meal posted nearby", body: "Warm Lentil Soup (2 servings) just posted in Westside.", time: "Just now", unread: true }
+        : { id: Date.now(), type, title: "Request status updated", body: "Your request for Quinoa & Roasted Veggies was marked Completed.", time: "Just now", unread: true };
+      notifications.unshift(item);
+      render();
+      showToast(`${item.title}: ${item.body}`);
+    }
+
+    function markAllRead() {
+      notifications.forEach(n => { n.unread = false; });
+      render();
+    }
+
+    function render() {
+      document.getElementById("notif-list").innerHTML = notifications.map(n => `
+        <article class="card ${n.unread ? 'unread' : ''}">
+          <div>
+            <strong>${n.title}</strong>
+            <div class="muted">${n.body}</div>
+            <div class="muted">${n.time}</div>
+          </div>
+          <span class="badge">${n.type}</span>
+        </article>
+      `).join("");
+    }
+
+    render();
+  </script>
+</body>
+</html>
