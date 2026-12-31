@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meliva — Feedback & Ratings</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --primary: #2e6f40;
+      --primary-light: #e8f3eb;
+      --accent: #d97736;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px; }
+    .container { max-width: 680px; margin: 0 auto; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .header h1 { margin: 0; font-size: 24px; color: var(--primary); }
+    .header a { color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .stars { display: flex; gap: 8px; margin-bottom: 14px; }
+    .star {
+      font-size: 26px;
+      cursor: pointer;
+      color: #cbd5e1;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .star.active { color: #f59e0b; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .review-stars { color: #f59e0b; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="header">
+      <h1>Feedback & Ratings</h1>
+      <a href="./home.html">&larr; Back to Dashboard</a>
+    </div>
+
+    <section class="card">
+      <h2 style="margin:0 0 14px; font-size:18px;">Rate Your Experience</h2>
+      <form id="feedback-form">
+        <label for="meal-name">Meal Shared / Received</label>
+        <input id="meal-name" type="text" placeholder="e.g. Homemade Veg Pasta" required />
+
+        <label>Rating</label>
+        <div class="stars" id="star-picker">
+          <button type="button" class="star active" onclick="setRating(1)">&#9733;</button>
+          <button type="button" class="star active" onclick="setRating(2)">&#9733;</button>
+          <button type="button" class="star active" onclick="setRating(3)">&#9733;</button>
+          <button type="button" class="star active" onclick="setRating(4)">&#9733;</button>
+          <button type="button" class="star active" onclick="setRating(5)">&#9733;</button>
+        </div>
+
+        <label for="comment">Your Feedback</label>
+        <textarea id="comment" rows="3" placeholder="How was the food quality, packaging, and pickup experience?" required></textarea>
+
+        <button class="btn" type="submit">Submit Feedback</button>
+      </form>
+    </section>
+
+    <section id="reviews-list"></section>
+  </main>
+
+  <script>
+    let currentRating = 5;
+    const reviews = [
+      { meal: "Fresh Fruit Salad", rating: 5, comment: "Super fresh and nicely packed. Smooth pickup!", author: "Sam K.", date: "Today" },
+      { meal: "Homemade Veg Pasta", rating: 4, comment: "Delicious pasta and very punctual handoff.", author: "Priya R.", date: "Yesterday" }
+    ];
+
+    function setRating(val) {
+      currentRating = val;
+      document.querySelectorAll("#star-picker .star").forEach((s, idx) => {
+        s.classList.toggle("active", idx < val);
+      });
+    }
+
+    document.getElementById("feedback-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const meal = document.getElementById("meal-name").value.trim();
+      const comment = document.getElementById("comment").value.trim();
+      if (!meal || !comment) return;
+      reviews.unshift({ meal, rating: currentRating, comment, author: "You", date: "Just now" });
+      e.target.reset();
+      setRating(5);
+      render();
+    });
+
+    function render() {
+      document.getElementById("reviews-list").innerHTML = reviews.map(r => `
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${r.meal}</strong>
+            <span class="review-stars">${"&#9733;".repeat(r.rating)}${"&#9734;".repeat(5 - r.rating)}</span>
+          </div>
+          <p style="margin:8px 0;">${r.comment}</p>
+          <div class="muted">By ${r.author} • ${r.date}</div>
+        </article>
+      `).join("");
+    }
+
+    render();
+  </script>
+</body>
+</html>
