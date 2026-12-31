@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meliva — Meal Request Management</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --primary: #2e6f40;
+      --primary-light: #e8f3eb;
+      --accent: #d97736;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+      --warn-bg: #fef3c7;
+      --warn-text: #b7791f;
+      --danger-bg: #fee2e2;
+      --danger-text: #c53030;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px; }
+    .container { max-width: 720px; margin: 0 auto; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .header h1 { margin: 0; font-size: 24px; color: var(--primary); }
+    .header a { color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 11px;
+      border-radius: 10px;
+      background: #e4e7eb;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #fff; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn.outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn.danger { background: transparent; color: var(--danger-text); border: 1.5px solid var(--danger-text); }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .badge.Pending { background: var(--warn-bg); color: var(--warn-text); }
+    .badge.Declined, .badge.Cancelled { background: var(--danger-bg); color: var(--danger-text); }
+    .muted { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="header">
+      <h1>Meal Requests</h1>
+      <a href="./home.html">&larr; Back to Dashboard</a>
+    </div>
+
+    <div class="tabs">
+      <div id="tab-incoming" class="tab active" onclick="switchTab('incoming')">Incoming Requests</div>
+      <div id="tab-mine" class="tab" onclick="switchTab('mine')">My Requests</div>
+    </div>
+
+    <section id="list"></section>
+  </main>
+
+  <script>
+    let activeTab = "incoming";
+
+    const incoming = [
+      { id: 1, meal: "Homemade Veg Pasta", user: "Sam K.", servings: 1, window: "6:00 - 8:00 PM", status: "Pending" },
+      { id: 2, meal: "Fresh Fruit Salad", user: "Priya R.", servings: 2, window: "5:30 - 7:00 PM", status: "Accepted" }
+    ];
+
+    const mine = [
+      { id: 101, meal: "Quinoa & Roasted Veggies", donor: "Sam K.", servings: 1, window: "7:00 - 9:00 PM", status: "Pending" },
+      { id: 102, meal: "Lentil Soup & Bread", donor: "Maya L.", servings: 1, window: "6:30 - 8:30 PM", status: "Completed" }
+    ];
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById("tab-incoming").classList.toggle("active", tab === "incoming");
+      document.getElementById("tab-mine").classList.toggle("active", tab === "mine");
+      render();
+    }
+
+    function updateIncoming(id, status) {
+      const item = incoming.find(r => r.id === id);
+      if (item) item.status = status;
+      render();
+    }
+
+    function cancelMine(id) {
+      const item = mine.find(r => r.id === id);
+      if (item) item.status = "Cancelled";
+      render();
+    }
+
+    function render() {
+      const el = document.getElementById("list");
+      if (activeTab === "incoming") {
+        el.innerHTML = incoming.map(r => `
+          <article class="card">
+            <div class="row">
+              <strong>${r.meal}</strong>
+              <span class="badge ${r.status}">${r.status}</span>
+            </div>
+            <div class="muted">Requested by: ${r.user} • ${r.servings} serving(s) • Pickup: ${r.window}</div>
+            ${r.status === "Pending" ? `
+              <div class="actions">
+                <button class="btn" onclick="updateIncoming(${r.id}, 'Accepted')">Accept</button>
+                <button class="btn outline" onclick="updateIncoming(${r.id}, 'Declined')">Decline</button>
+              </div>` : r.status === "Accepted" ? `
+              <div class="actions">
+                <button class="btn" onclick="updateIncoming(${r.id}, 'Completed')">Mark Completed</button>
+              </div>` : ``}
+          </article>
+        `).join("");
+      } else {
+        el.innerHTML = mine.map(r => `
+          <article class="card">
+            <div class="row">
+              <strong>${r.meal}</strong>
+              <span class="badge ${r.status}">${r.status}</span>
+            </div>
+            <div class="muted">Donor: ${r.donor} • ${r.servings} serving(s) • Pickup: ${r.window}</div>
+            ${r.status === "Pending" ? `
+              <div class="actions">
+                <button class="btn danger" onclick="cancelMine(${r.id})">Cancel Request</button>
+              </div>` : ``}
+          </article>
+        `).join("");
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
