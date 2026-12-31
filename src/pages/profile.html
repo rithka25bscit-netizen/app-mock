@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meliva — User Profile</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --primary: #2e6f40;
+      --primary-hover: #245832;
+      --primary-light: #e8f3eb;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+      --success: #2f855a;
+      --error: #c53030;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+      margin-bottom: 16px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .stats {
+      display: flex;
+      gap: 24px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .field { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(46, 111, 64, 0.15);
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+    .msg.success { display: block; background: var(--primary-light); color: var(--success); }
+    .msg.error { display: block; background: #fee2e2; color: var(--error); }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <div class="header">
+        <div class="avatar" id="avatar-initials">AM</div>
+        <div>
+          <h2 id="display-name" style="margin:0 0 4px;">Alex Morgan</h2>
+          <div class="muted" id="display-meta">Both (Donor & Receiver) • Downtown • Verified</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div><strong>12</strong> <span class="muted">Meals Shared</span></div>
+        <div><strong>4</strong> <span class="muted">Meals Received</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin:0 0 16px;">Edit Personal Information</h3>
+      <form id="profile-form" novalidate>
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input id="name" type="text" value="Alex Morgan" required />
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input id="email" type="email" value="alex@meliva.app" required />
+        </div>
+        <div class="field">
+          <label for="phone">Phone Number</label>
+          <input id="phone" type="tel" value="+1 555 012 3456" />
+        </div>
+        <div class="field">
+          <label for="area">Neighborhood / Area</label>
+          <input id="area" type="text" value="Downtown" required />
+        </div>
+        <div class="field">
+          <label for="role">Role</label>
+          <select id="role">
+            <option value="Both (Donor & Receiver)" selected>Both (Donor & Receiver)</option>
+            <option value="Food Donor">Food Donor</option>
+            <option value="Food Receiver">Food Receiver</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dietary">Dietary Preferences</label>
+          <input id="dietary" type="text" value="Vegetarian, Nut-Free" />
+        </div>
+        <button class="btn" type="submit">Save Changes</button>
+        <div id="profile-msg" class="msg" role="alert"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("profile-form");
+    const msg = document.getElementById("profile-msg");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const area = document.getElementById("area").value.trim();
+      const role = document.getElementById("role").value;
+
+      msg.className = "msg";
+      if (!name || !email || !area) {
+        msg.textContent = "Name, email, and neighborhood are required.";
+        msg.classList.add("error");
+        return;
+      }
+
+      document.getElementById("display-name").textContent = name;
+      document.getElementById("display-meta").textContent = `${role} • ${area} • Verified`;
+      const initials = name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+      document.getElementById("avatar-initials").textContent = initials || "U";
+
+      msg.textContent = "Profile updated successfully.";
+      msg.classList.add("success");
+    });
+  </script>
+</body>
+</html>
