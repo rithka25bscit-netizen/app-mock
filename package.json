@@ -1,0 +1,14 @@
+{
+  "name": "meliva-app",
+  "version": "1.0.0",
+  "description": "Meliva — Community Meal Sharing Application",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "check": "node --check backend/server.js && node --check src/services/api.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}
