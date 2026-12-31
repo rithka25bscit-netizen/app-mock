@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meliva — Post a Meal</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --primary: #2e6f40;
+      --primary-hover: #245832;
+      --primary-light: #e8f3eb;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+      --error: #c53030;
+      --success: #2f855a;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+      height: fit-content;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .header h1 { margin: 0; font-size: 22px; color: var(--primary); }
+    .header a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(46, 111, 64, 0.15);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+    .msg.error { display: block; background: #fee2e2; color: var(--error); }
+    .msg.success { display: block; background: var(--primary-light); color: var(--success); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="header">
+      <h1>Post a Meal</h1>
+      <a href="./home.html">&larr; Back to Dashboard</a>
+    </div>
+
+    <form id="post-meal-form" novalidate>
+      <div class="field">
+        <label for="food-name">Food Name</label>
+        <input id="food-name" type="text" placeholder="e.g. Homemade Vegetable Curry" required />
+      </div>
+
+      <div class="field">
+        <label for="description">Description & Allergens</label>
+        <textarea id="description" rows="3" placeholder="Ingredients, freshness, container info, allergen notes..."></textarea>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="quantity">Quantity (Servings)</label>
+          <input id="quantity" type="number" min="1" value="2" required />
+        </div>
+        <div class="field">
+          <label for="dietary">Dietary Tag</label>
+          <select id="dietary">
+            <option value="Vegetarian">Vegetarian</option>
+            <option value="Vegan">Vegan</option>
+            <option value="Gluten-Free">Gluten-Free</option>
+            <option value="Halal">Halal</option>
+            <option value="Standard">Standard</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="location">Pickup Location / Area</label>
+        <input id="location" type="text" placeholder="e.g. Downtown (near Central Park)" required />
+      </div>
+
+      <div class="field">
+        <label for="availability">Availability Window</label>
+        <input id="availability" type="text" placeholder="e.g. Today, 6:00 PM - 8:00 PM" required />
+      </div>
+
+      <button class="btn" type="submit">Publish Meal</button>
+      <div id="post-msg" class="msg" role="alert"></div>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById("post-meal-form");
+    const msg = document.getElementById("post-msg");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const foodName = document.getElementById("food-name").value.trim();
+      const quantity = parseInt(document.getElementById("quantity").value, 10);
+      const location = document.getElementById("location").value.trim();
+      const availability = document.getElementById("availability").value.trim();
+
+      msg.className = "msg";
+      if (!foodName || !location || !availability || isNaN(quantity) || quantity < 1) {
+        msg.textContent = "Please provide food name, valid quantity, location, and availability.";
+        msg.classList.add("error");
+        return;
+      }
+
+      msg.textContent = `Published "${foodName}" (${quantity} servings) in ${location} for ${availability}.`;
+      msg.classList.add("success");
+      form.reset();
+      document.getElementById("quantity").value = "2";
+    });
+  </script>
+</body>
+</html>
