@@ -11,3 +11,4 @@
 - Update v1.0.11: Meliva incremental improvement and maintenance log
 - Update v1.0.12: Meliva incremental improvement and maintenance log
 - Update v1.0.13: Meliva incremental improvement and maintenance log
+- Update v1.0.14: Meliva incremental improvement and maintenance log
