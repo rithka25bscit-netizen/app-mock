@@ -7,3 +7,4 @@
 - Update v1.0.7: Meliva incremental improvement and maintenance log
 - Update v1.0.8: Meliva incremental improvement and maintenance log
 - Update v1.0.9: Meliva incremental improvement and maintenance log
+- Update v1.0.10: Meliva incremental improvement and maintenance log
