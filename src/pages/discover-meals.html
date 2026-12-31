@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meliva — Discover Meals</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --primary: #2e6f40;
+      --primary-light: #e8f3eb;
+      --accent: #d97736;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .header h1 { margin: 0; font-size: 24px; color: var(--primary); }
+    .header a { color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .filters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 720px) {
+      .filters { grid-template-columns: 1fr; }
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .btn {
+      margin-top: 12px;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="header">
+      <h1>Discover Available Meals</h1>
+      <a href="./home.html">&larr; Back to Dashboard</a>
+    </div>
+
+    <section class="filters">
+      <input id="search" type="text" placeholder="Search by food name or ingredients..." oninput="render()" />
+      <select id="area-filter" onchange="render()">
+        <option value="All">All Areas</option>
+        <option value="Downtown">Downtown</option>
+        <option value="Midtown">Midtown</option>
+        <option value="Westside">Westside</option>
+      </select>
+      <select id="diet-filter" onchange="render()">
+        <option value="All">All Diets</option>
+        <option value="Vegetarian">Vegetarian</option>
+        <option value="Vegan">Vegan</option>
+        <option value="Gluten-Free">Gluten-Free</option>
+      </select>
+      <select id="sort-by" onchange="render()">
+        <option value="distance">Nearest First</option>
+        <option value="servings">Most Servings</option>
+      </select>
+    </section>
+
+    <section id="results" class="grid"></section>
+  </main>
+
+  <script>
+    const meals = [
+      { id: 1, title: "Homemade Veg Pasta", desc: "Penne pasta with roasted vegetables and tomato basil sauce.", servings: 2, area: "Downtown", distanceKm: 0.5, window: "6:00 - 8:00 PM", diet: "Vegetarian", donor: "Alex M." },
+      { id: 2, title: "Fresh Fruit Salad", desc: "Seasonal melon, berries, and mint in sealed containers.", servings: 3, area: "Midtown", distanceKm: 1.2, window: "5:30 - 7:00 PM", diet: "Vegan", donor: "Priya R." },
+      { id: 3, title: "Quinoa & Roasted Veggies", desc: "Quinoa bowl with sweet potato, chickpeas, and tahini.", servings: 4, area: "Downtown", distanceKm: 0.9, window: "7:00 - 9:00 PM", diet: "Gluten-Free", donor: "Sam K." },
+      { id: 4, title: "Lentil Soup & Bread", desc: "Warm spiced red lentil soup with artisan sourdough.", servings: 2, area: "Westside", distanceKm: 2.1, window: "6:30 - 8:30 PM", diet: "Vegan", donor: "Maya L." }
+    ];
+
+    function render() {
+      const q = document.getElementById("search").value.toLowerCase();
+      const area = document.getElementById("area-filter").value;
+      const diet = document.getElementById("diet-filter").value;
+      const sortBy = document.getElementById("sort-by").value;
+
+      let filtered = meals.filter(m =>
+        (area === "All" || m.area === area) &&
+        (diet === "All" || m.diet === diet) &&
+        (m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q))
+      );
+
+      filtered.sort((a, b) => sortBy === "distance" ? a.distanceKm - b.distanceKm : b.servings - a.servings);
+
+      const el = document.getElementById("results");
+      el.innerHTML = filtered.length ? filtered.map(m => `
+        <article class="card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:start; gap:8px;">
+              <h3 style="margin:0 0 6px;">${m.title}</h3>
+              <span class="badge">${m.diet}</span>
+            </div>
+            <p class="muted" style="margin:0 0 10px;">${m.desc}</p>
+            <div class="muted">${m.servings} servings • ${m.area} (${m.distanceKm} km)</div>
+            <div class="muted">Pickup: ${m.window} • By ${m.donor}</div>
+          </div>
+          <button class="btn" onclick="alert('Request sent for ${m.title}!')">Request Meal</button>
+        </article>
+      `).join("") : `<div class="empty">No meal-sharing opportunities match your search.</div>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
