@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meliva — Clickable Prototype</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --primary: #2e6f40;
+      --primary-light: #e8f3eb;
+      --accent: #d97736;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #e4e7eb;
+      --danger: #c53030;
+      --warning: #b7791f;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: #e9ece6;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .phone-frame {
+      width: 390px;
+      height: 780px;
+      background: var(--bg);
+      border-radius: 32px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+      border: 8px solid #1f2933;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .screen {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px 80px;
+    }
+    .screen.active { display: block; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .badge.warn { background: #fef3c7; color: var(--warning); }
+    .badge.danger { background: #fee2e2; color: var(--danger); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn.accent { background: var(--accent); }
+    .btn.outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn.sm { padding: 8px 12px; font-size: 13px; width: auto; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      background: #e4e7eb;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #fff; }
+    .nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: none;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .nav.visible { display: flex; }
+    .nav-item {
+      background: none;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-item.active { color: var(--primary); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .toast {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      background: #1f2933;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div id="toast" class="toast"></div>
+
+    <!-- 1. Auth Screen -->
+    <div id="screen-auth" class="screen active">
+      <div style="text-align:center; margin: 32px 0 24px;">
+        <div class="logo" style="font-size: 30px;">Meliva</div>
+        <div class="muted">Share Meals. Build Community Trust.</div>
+      </div>
+      <div class="tabs">
+        <div id="auth-tab-login" class="tab active" onclick="setAuthMode('login')">Login</div>
+        <div id="auth-tab-signup" class="tab" onclick="setAuthMode('signup')">Sign Up</div>
+      </div>
+      <label>Email or Phone</label>
+      <input id="auth-email" type="text" value="alex@meliva.app" />
+      <label>Password</label>
+      <input id="auth-pass" type="password" value="••••••••" />
+      <div id="signup-role" style="display:none;">
+        <label>I want to join as</label>
+        <select id="auth-role">
+          <option>Both (Donor & Receiver)</option>
+          <option>Food Donor</option>
+          <option>Food Receiver</option>
+        </select>
+      </div>
+      <button class="btn" onclick="login()">Continue to Meliva</button>
+    </div>
+
+    <!-- 2. Discover Screen -->
+    <div id="screen-discover" class="screen">
+      <div class="header">
+        <div class="logo">Meliva</div>
+        <span class="badge">Downtown</span>
+      </div>
+      <input id="search-input" type="text" placeholder="Search meals (e.g. pasta, salad)..." oninput="renderMeals()" />
+      <div class="chips">
+        <div class="chip active" onclick="setFilter('All', this)">All</div>
+        <div class="chip" onclick="setFilter('Vegetarian', this)">Vegetarian</div>
+        <div class="chip" onclick="setFilter('Vegan', this)">Vegan</div>
+        <div class="chip" onclick="setFilter('Gluten-Free', this)">Gluten-Free</div>
+      </div>
+      <div id="meal-list"></div>
+    </div>
+
+    <!-- 3. Meal Detail Screen -->
+    <div id="screen-detail" class="screen">
+      <div class="header">
+        <button class="btn outline sm" onclick="showScreen('discover')">&larr; Back</button>
+        <span class="badge" id="detail-distance">0.5 km away</span>
+      </div>
+      <div class="card" style="cursor:default;">
+        <h2 id="detail-title" style="margin:0 0 6px;">Meal Title</h2>
+        <div class="muted" id="detail-donor">By Alex M.</div>
+        <p id="detail-desc" style="margin:12px 0; line-height:1.45;"></p>
+        <div style="margin-bottom:10px;" id="detail-tags"></div>
+        <div class="muted" id="detail-window"></div>
+        <div class="muted" style="margin-top:6px;">* Exact pickup address shared after donor accepts.</div>
+      </div>
+      <button class="btn accent" onclick="requestCurrentMeal()">Request This Meal</button>
+    </div>
+
+    <!-- 4. Post a Meal Screen -->
+    <div id="screen-post" class="screen">
+      <div class="header">
+        <div class="logo">Post a Meal</div>
+      </div>
+      <label>Meal Title</label>
+      <input id="post-title" type="text" placeholder="e.g. Homemade Vegetable Curry" />
+      <label>Description</label>
+      <textarea id="post-desc" rows="3" placeholder="Ingredients, freshness, container info..."></textarea>
+      <label>Servings Available</label>
+      <input id="post-servings" type="number" value="2" min="1" />
+      <label>Dietary Tag</label>
+      <select id="post-tag">
+        <option>Vegetarian</option>
+        <option>Vegan</option>
+        <option>Gluten-Free</option>
+      </select>
+      <label>Pickup Window</label>
+      <input id="post-window" type="text" value="Today, 6:00 PM - 8:00 PM" />
+      <button class="btn" onclick="publishMeal()">Publish Meal</button>
+    </div>
+
+    <!-- 5. Requests Screen -->
+    <div id="screen-requests" class="screen">
+      <div class="header">
+        <div class="logo">Requests</div>
+      </div>
+      <div class="tabs">
+        <div id="req-tab-incoming" class="tab active" onclick="setReqTab('incoming')">Incoming</div>
+        <div id="req-tab-mine" class="tab" onclick="setReqTab('mine')">My Requests</div>
+      </div>
+      <div id="requests-list"></div>
+    </div>
+
+    <!-- 6. Profile Screen -->
+    <div id="screen-profile" class="screen">
+      <div class="header">
+        <div class="logo">Profile</div>
+        <button class="btn outline sm" onclick="logout()">Log Out</button>
+      </div>
+      <div class="card" style="cursor:default; text-align:center;">
+        <h3 style="margin:0 0 4px;">Alex M.</h3>
+        <div class="muted">Community Member • Downtown • Verified</div>
+        <div style="display:flex; justify-content:space-around; margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+          <div><strong>12</strong><div class="muted">Shared</div></div>
+          <div><strong>4</strong><div class="muted">Received</div></div>
+        </div>
+      </div>
+      <div class="card" style="cursor:default;">
+        <strong>Dietary Preferences</strong>
+        <div class="muted" style="margin-top:4px;">Vegetarian, Nut-Free</div>
+      </div>
+      <div class="card" style="cursor:default;">
+        <strong>Safety & Community Guidelines</strong>
+        <div class="muted" style="margin-top:4px;">Always label allergens and confirm pickup times.</div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div id="bottom-nav" class="nav">
+      <button class="nav-item active" onclick="showScreen('discover', this)">Discover</button>
+      <button class="nav-item" onclick="showScreen('post', this)">+ Post</button>
+      <button class="nav-item" onclick="showScreen('requests', this)">Requests</button>
+      <button class="nav-item" onclick="showScreen('profile', this)">Profile</button>
+    </div>
+  </div>
+
+  <script>
+    const meals = [
+      { id: 1, title: "Homemade Veg Pasta", desc: "Fresh penne pasta with roasted vegetables and tomato basil sauce.", servings: 2, distance: "0.5 km", window: "Today, 6:00 - 8:00 PM", tag: "Vegetarian", donor: "Alex M." },
+      { id: 2, title: "Fresh Fruit Salad", desc: "Seasonal melon, berries, and mint. Packed in clean containers.", servings: 3, distance: "1.2 km", window: "Today, 5:30 - 7:00 PM", tag: "Vegan", donor: "Priya R." },
+      { id: 3, title: "Quinoa & Roasted Veggies", desc: "Protein-rich quinoa bowl with sweet potato and chickpeas.", servings: 2, distance: "0.9 km", window: "Today, 7:00 - 9:00 PM", tag: "Gluten-Free", donor: "Sam K." }
+    ];
+
+    const incomingRequests = [
+      { id: 101, meal: "Homemade Veg Pasta", user: "Sam K.", status: "Pending" },
+      { id: 102, meal: "Fresh Fruit Salad", user: "Priya R.", status: "Accepted" }
+    ];
+
+    const myRequests = [];
+    let currentFilter = "All";
+    let currentMeal = null;
+    let reqTab = "incoming";
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+
+    function setAuthMode(mode) {
+      document.getElementById("auth-tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("auth-tab-signup").classList.toggle("active", mode === "signup");
+      document.getElementById("signup-role").style.display = mode === "signup" ? "block" : "none";
+    }
+
+    function login() {
+      document.getElementById("bottom-nav").classList.add("visible");
+      showScreen("discover");
+      renderMeals();
+      toast("Welcome to Meliva!");
+    }
+
+    function logout() {
+      document.getElementById("bottom-nav").classList.remove("visible");
+      showScreen("auth");
+    }
+
+    function showScreen(name, navBtn) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-" + name).classList.add("active");
+      if (navBtn) {
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        navBtn.classList.add("active");
+      }
+      if (name === "requests") renderRequests();
+    }
+
+    function setFilter(tag, el) {
+      currentFilter = tag;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderMeals();
+    }
+
+    function renderMeals() {
+      const q = document.getElementById("search-input").value.toLowerCase();
+      const list = document.getElementById("meal-list");
+      const filtered = meals.filter(m =>
+        (currentFilter === "All" || m.tag === currentFilter) &&
+        (m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q))
+      );
+      list.innerHTML = filtered.length ? filtered.map(m => `
+        <div class="card" onclick="openMeal(${m.id})">
+          <div style="display:flex; justify-content:space-between; align-items:start;">
+            <strong>${m.title}</strong>
+            <span class="badge">${m.tag}</span>
+          </div>
+          <div class="muted" style="margin:4px 0;">${m.servings} servings • ${m.distance}</div>
+          <div class="muted">Pickup: ${m.window}</div>
+        </div>
+      `).join("") : `<div class="muted" style="text-align:center; padding:24px;">No meals match your filter.</div>`;
+    }
+
+    function openMeal(id) {
+      currentMeal = meals.find(m => m.id === id);
+      document.getElementById("detail-title").textContent = currentMeal.title;
+      document.getElementById("detail-donor").textContent = "By " + currentMeal.donor + " (Verified)";
+      document.getElementById("detail-desc").textContent = currentMeal.desc;
+      document.getElementById("detail-distance").textContent = currentMeal.distance + " away";
+      document.getElementById("detail-tags").innerHTML = `<span class="badge">${currentMeal.tag}</span> <span class="badge warn">${currentMeal.servings} servings left</span>`;
+      document.getElementById("detail-window").textContent = "Pickup: " + currentMeal.window;
+      showScreen("detail");
+    }
+
+    function requestCurrentMeal() {
+      if (!currentMeal) return;
+      myRequests.unshift({ id: Date.now(), meal: currentMeal.title, donor: currentMeal.donor, status: "Pending" });
+      toast("Request sent to " + currentMeal.donor + "!");
+      showScreen("requests");
+      setReqTab("mine");
+    }
+
+    function publishMeal() {
+      const title = document.getElementById("post-title").value.trim();
+      const desc = document.getElementById("post-desc").value.trim() || "Freshly prepared community meal.";
+      const servings = parseInt(document.getElementById("post-servings").value, 10) || 1;
+      const tag = document.getElementById("post-tag").value;
+      const windowVal = document.getElementById("post-window").value;
+      if (!title) { toast("Please enter a meal title."); return; }
+      meals.unshift({ id: Date.now(), title, desc, servings, distance: "0.2 km", window: windowVal, tag, donor: "Alex M. (You)" });
+      document.getElementById("post-title").value = "";
+      document.getElementById("post-desc").value = "";
+      toast("Meal published!");
+      showScreen("discover");
+      renderMeals();
+    }
+
+    function setReqTab(tab) {
+      reqTab = tab;
+      document.getElementById("req-tab-incoming").classList.toggle("active", tab === "incoming");
+      document.getElementById("req-tab-mine").classList.toggle("active", tab === "mine");
+      renderRequests();
+    }
+
+    function updateIncoming(id, status) {
+      const item = incomingRequests.find(r => r.id === id);
+      if (item) item.status = status;
+      renderRequests();
+      toast("Request marked as " + status);
+    }
+
+    function renderRequests() {
+      const el = document.getElementById("requests-list");
+      if (reqTab === "incoming") {
+        el.innerHTML = incomingRequests.map(r => `
+          <div class="card" style="cursor:default;">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${r.meal}</strong>
+              <span class="badge ${r.status === 'Pending' ? 'warn' : r.status === 'Declined' ? 'danger' : ''}">${r.status}</span>
+            </div>
+            <div class="muted" style="margin:6px 0;">Requested by: ${r.user}</div>
+            ${r.status === 'Pending' ? `
+              <div class="row">
+                <button class="btn sm" onclick="updateIncoming(${r.id}, 'Accepted')">Accept</button>
+                <button class="btn outline sm" onclick="updateIncoming(${r.id}, 'Declined')">Decline</button>
+              </div>` : r.status === 'Accepted' ? `
+              <button class="btn sm" onclick="updateIncoming(${r.id}, 'Completed')">Mark Completed</button>` : ``}
+          </div>
+        `).join("");
+      } else {
+        el.innerHTML = myRequests.length ? myRequests.map(r => `
+          <div class="card" style="cursor:default;">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${r.meal}</strong>
+              <span class="badge warn">${r.status}</span>
+            </div>
+            <div class="muted" style="margin-top:6px;">Donor: ${r.donor}</div>
+          </div>
+        `).join("") : `<div class="muted" style="text-align:center; padding:24px;">No requests yet. Browse meals in Discover!</div>`;
+      }
+    }
+  </script>
+</body>
+</html>
