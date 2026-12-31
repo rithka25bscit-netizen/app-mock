@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meliva — Home Dashboard</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --primary: #2e6f40;
+      --primary-light: #e8f3eb;
+      --accent: #d97736;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .nav-links { display: flex; gap: 16px; align-items: center; font-size: 14px; }
+    .nav-links a { color: var(--text); text-decoration: none; font-weight: 600; }
+    .nav-links a:hover { color: var(--primary); }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--primary); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .controls input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .meal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .meal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .btn {
+      margin-top: 12px;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">Meliva</div>
+    <nav class="nav-links">
+      <a href="./home.html">Dashboard</a>
+      <a href="./profile.html">Profile</a>
+      <a href="./login.html">Sign Out</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val" id="stat-available">3</div>
+        <div class="muted">Available Meals Nearby</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">2</div>
+        <div class="muted">Active Sharing Requests</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">16</div>
+        <div class="muted">Community Meals Shared</div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <input id="search" type="text" placeholder="Search available meals..." oninput="renderMeals()" />
+      <button class="chip active" onclick="setFilter('All', this)">All</button>
+      <button class="chip" onclick="setFilter('Vegetarian', this)">Vegetarian</button>
+      <button class="chip" onclick="setFilter('Vegan', this)">Vegan</button>
+      <button class="chip" onclick="setFilter('Gluten-Free', this)">Gluten-Free</button>
+    </section>
+
+    <section id="meal-grid" class="meal-grid"></section>
+  </main>
+
+  <script>
+    const meals = [
+      { id: 1, title: "Homemade Veg Pasta", desc: "Fresh penne with roasted vegetables and tomato basil sauce.", servings: 2, area: "Downtown (0.5 km)", window: "6:00 - 8:00 PM", tag: "Vegetarian", donor: "Alex M." },
+      { id: 2, title: "Fresh Fruit Salad", desc: "Seasonal melon, berries, and mint in clean containers.", servings: 3, area: "Midtown (1.2 km)", window: "5:30 - 7:00 PM", tag: "Vegan", donor: "Priya R." },
+      { id: 3, title: "Quinoa & Roasted Veggies", desc: "Protein-rich quinoa bowl with sweet potato and chickpeas.", servings: 2, area: "Downtown (0.9 km)", window: "7:00 - 9:00 PM", tag: "Gluten-Free", donor: "Sam K." }
+    ];
+
+    let activeFilter = "All";
+
+    function setFilter(tag, btn) {
+      activeFilter = tag;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderMeals();
+    }
+
+    function renderMeals() {
+      const q = document.getElementById("search").value.toLowerCase();
+      const filtered = meals.filter(m =>
+        (activeFilter === "All" || m.tag === activeFilter) &&
+        (m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q))
+      );
+      document.getElementById("stat-available").textContent = filtered.length;
+      document.getElementById("meal-grid").innerHTML = filtered.map(m => `
+        <article class="meal-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:start; gap:8px;">
+              <h3 style="margin:0 0 6px;">${m.title}</h3>
+              <span class="badge">${m.tag}</span>
+            </div>
+            <p class="muted" style="margin:0 0 10px;">${m.desc}</p>
+            <div class="muted">${m.servings} servings • ${m.area}</div>
+            <div class="muted">Pickup: ${m.window} • By ${m.donor}</div>
+          </div>
+          <button class="btn" onclick="alert('Request sent for ${m.title}!')">Request Meal</button>
+        </article>
+      `).join("");
+    }
+
+    renderMeals();
+  </script>
+</body>
+</html>
