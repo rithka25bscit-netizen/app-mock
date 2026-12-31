@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" width="180" height="44" role="img" aria-label="Meliva Logo">
+  <rect x="2" y="4" width="36" height="36" rx="10" fill="#2e6f40" />
+  <path d="M12 24c0-5 4-9 9-9 3 0 5.5 1.5 7 3.8C26.5 23 22 27 17 27c-2 0-3.8-.7-5-3z" fill="#e8f3eb" />
+  <circle cx="26" cy="14" r="3" fill="#d97736" />
+  <text x="48" y="30" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="800" fill="#2e6f40" letter-spacing="-0.5">Meliva</text>
+</svg>
