@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meliva — Nearby Meals</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --primary: #2e6f40;
+      --primary-light: #e8f3eb;
+      --accent: #d97736;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .header h1 { margin: 0; font-size: 24px; color: var(--primary); }
+    .header a { color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .loc-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.accent { background: var(--accent); width: 100%; margin-top: 12px; }
+    select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="header">
+      <h1>Meals Near You</h1>
+      <a href="./home.html">&larr; Back to Dashboard</a>
+    </div>
+
+    <section class="loc-bar">
+      <div>
+        <strong id="loc-status">Using default location: Downtown</strong>
+        <div class="muted" id="coords-text">Lat: 40.7128, Lng: -74.0060</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <select id="radius" onchange="render()">
+          <option value="1">Within 1 km</option>
+          <option value="3" selected>Within 3 km</option>
+          <option value="5">Within 5 km</option>
+          <option value="100">Any Distance</option>
+        </select>
+        <button class="btn" onclick="detectLocation()">Use My Location</button>
+      </div>
+    </section>
+
+    <section id="nearby-grid" class="grid"></section>
+  </main>
+
+  <script>
+    let userLat = 40.7128;
+    let userLng = -74.0060;
+
+    const meals = [
+      { id: 1, title: "Homemade Veg Pasta", servings: 2, area: "Downtown", lat: 40.7150, lng: -74.0030, window: "6:00 - 8:00 PM", diet: "Vegetarian" },
+      { id: 2, title: "Fresh Fruit Salad", servings: 3, area: "Midtown", lat: 40.7220, lng: -73.9980, window: "5:30 - 7:00 PM", diet: "Vegan" },
+      { id: 3, title: "Quinoa & Roasted Veggies", servings: 4, area: "Lower East", lat: 40.7185, lng: -73.9900, window: "7:00 - 9:00 PM", diet: "Gluten-Free" },
+      { id: 4, title: "Lentil Soup & Bread", servings: 2, area: "Westside", lat: 40.7350, lng: -74.0100, window: "6:30 - 8:30 PM", diet: "Vegan" }
+    ];
+
+    function distanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function detectLocation() {
+      const status = document.getElementById("loc-status");
+      if (!navigator.geolocation) {
+        status.textContent = "Geolocation not supported; using default location.";
+        return;
+      }
+      status.textContent = "Detecting your location...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLat = pos.coords.latitude;
+          userLng = pos.coords.longitude;
+          status.textContent = "Location updated (GPS)";
+          document.getElementById("coords-text").textContent = `Lat: ${userLat.toFixed(4)}, Lng: ${userLng.toFixed(4)}`;
+          render();
+        },
+        () => {
+          status.textContent = "Location permission denied; using default Downtown.";
+          render();
+        }
+      );
+    }
+
+    function render() {
+      const maxRadius = parseFloat(document.getElementById("radius").value);
+      const nearby = meals
+        .map(m => ({ ...m, dist: distanceKm(userLat, userLng, m.lat, m.lng) }))
+        .filter(m => m.dist <= maxRadius)
+        .sort((a, b) => a.dist - b.dist);
+
+      const grid = document.getElementById("nearby-grid");
+      grid.innerHTML = nearby.length ? nearby.map(m => `
+        <article class="card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:start;">
+              <strong>${m.title}</strong>
+              <span class="badge">${m.dist.toFixed(1)} km</span>
+            </div>
+            <div class="muted" style="margin:6px 0;">${m.servings} servings • ${m.diet}</div>
+            <div class="muted">${m.area} • Pickup: ${m.window}</div>
+          </div>
+          <button class="btn accent" onclick="alert('Request sent for ${m.title}!')">Request Meal</button>
+        </article>
+      `).join("") : `<div class="muted">No meals found within ${maxRadius} km. Try increasing the radius.</div>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
